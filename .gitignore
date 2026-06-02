@@ -1,6 +1,8 @@
-# Python cache
+# =========================
+# Python
+# =========================
 __pycache__/
-*.pyc
+*.py[cod]
 *.pyo
 *.pyd
 
@@ -9,21 +11,35 @@ venv/
 env/
 .venv/
 
-# Jupyter / Colab
-.ipynb_checkpoints/
+# =========================
+# Environment variables (IMPORTANT)
+# =========================
+.env
 
-# Model files (VERY IMPORTANT for your case)
-emotion_model/
-emotion_model.pkl
-*.pth
-
-# Logs / results
-emotion_results/
+# =========================
+# Logs
+# =========================
+*.log
 logs/
 
+
+# Vector DB / RAG storage
+faiss_index/
+chroma_db/
+vectorstore/
+
+# =========================
+# Jupyter / Colab
+# =========================
+.ipynb_checkpoints/
+
+# =========================
 # System files
+# =========================
 .DS_Store
 Thumbs.db
 
+# =========================
 # HuggingFace cache
+# =========================
 .cache/
