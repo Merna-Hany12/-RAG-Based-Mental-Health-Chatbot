@@ -170,6 +170,82 @@ class Translator:
             for t in texts
         ]
 
+    def translate_from_english(
+        self,
+        text:             str,
+        target_lang:      str = "English",
+        target_lang_code: str = "en",
+    ) -> Dict[str, Any]:
+        """
+        Translate an English response to the user's detected language.
+
+        Falls back to the original English text if translation is skipped,
+        unsupported, or temporarily unavailable.
+        """
+        if not text or not text.strip():
+            return {
+                "translated":     text,
+                "original":       text,
+                "target_lang":    target_lang,
+                "was_translated": False,
+            }
+
+        if target_lang_code.lower() in ENGLISH_CODES or target_lang.lower() in ENGLISH_CODES:
+            logger.info("Response translation skipped - target language is English.")
+            return {
+                "translated":     text,
+                "original":       text,
+                "target_lang":    target_lang,
+                "was_translated": False,
+            }
+
+        try:
+            from deep_translator import GoogleTranslator
+
+            target_code = LANG_CODE_MAP.get(target_lang_code.lower())
+            if target_code is None:
+                logger.warning(f"Response translation skipped - unsupported target language: {target_lang}")
+                return {
+                    "translated":     text,
+                    "original":       text,
+                    "target_lang":    target_lang,
+                    "was_translated": False,
+                }
+
+            translated = GoogleTranslator(
+                source = "en",
+                target = target_code,
+            ).translate(text)
+
+            logger.info(
+                f"Translated direct response [English] -> [{target_lang}]: {translated[:80]}"
+            )
+
+            return {
+                "translated":     translated,
+                "original":       text,
+                "target_lang":    target_lang,
+                "was_translated": True,
+            }
+
+        except ImportError:
+            logger.error("deep_translator not installed. Run: pip install deep-translator")
+            return {
+                "translated":     text,
+                "original":       text,
+                "target_lang":    target_lang,
+                "was_translated": False,
+            }
+
+        except Exception as e:
+            logger.error(f"Response translation failed: {e}")
+            return {
+                "translated":     text,
+                "original":       text,
+                "target_lang":    target_lang,
+                "was_translated": False,
+            }
+
 
 # ── CLI test ───────────────────────────────────────────────────────────────────
 if __name__ == "__main__":

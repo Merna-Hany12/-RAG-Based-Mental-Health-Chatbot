@@ -4,10 +4,10 @@ from typing import Dict, Any
 
 logger = logging.getLogger(__name__)
 
-EMBEDDING_MODEL      = "paraphrase-multilingual-MiniLM-L12-v2"
-COLLECTION_NAME      = "mental_health_rag"
+EMBEDDING_MODEL      = "all-MiniLM-L12-v2"
+COLLECTION_NAME      = "eng_mental_health_chatbot"
 LLM_MODEL            = "openai/gpt-oss-120b"
-ANSWER_CHUNK_SIZE    = 400
+ANSWER_CHUNK_SIZE    = 500
 ANSWER_CHUNK_OVERLAP = 50
 VECTOR_DIM           = 384
 
@@ -206,16 +206,20 @@ class RAGPipeline:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     import sys
+    from dotenv import load_dotenv
+
+    load_dotenv()
+
 
     if len(sys.argv) > 1 and sys.argv[1] == "--index":
         RAGPipeline.index_dataset(
-            os.getenv("QDRANT_URL", ""),
-            os.getenv("QDRANT_API_KEY", ""),
+            os.getenv("qdrant_url", ""),
+            os.getenv("qdrant_api_key", ""),
         )
     else:
         rag = RAGPipeline(
-            os.getenv("QDRANT_URL", ""),
-            os.getenv("QDRANT_API_KEY", ""),
-            os.getenv("GROQ_API_KEY", ""),
+            os.getenv("qdrant_url", ""),
+            os.getenv("qdrant_api_key", ""),
+            os.getenv("groq_api_key", ""),
         )
         print(rag.ask("I feel very anxious and cannot sleep", show_sources=False)["answer"])

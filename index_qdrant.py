@@ -24,8 +24,8 @@ logging.basicConfig(
 
 load_dotenv()
 
-qdrant_url     = os.getenv("QDRANT_URL", "")
-qdrant_api_key = os.getenv("QDRANT_API_KEY", "")
+qdrant_url     = os.getenv("qdrant_url", "")
+qdrant_api_key = os.getenv("qdrant_api_key", "")
 
 if not qdrant_url or not qdrant_api_key:
     raise SystemExit(

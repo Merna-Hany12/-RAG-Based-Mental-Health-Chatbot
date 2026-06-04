@@ -8,6 +8,7 @@ dependencies = [
     "accelerate>=0.21.0",
     "datasets>=4.8.5",
     "deep-translator>=1.11.4",
+    "dotenv>=0.9.9",
     "evaluate>=0.4.6",
     "fastapi[standard]>=0.136.3",
     "groq>=0.13.0",

@@ -90,11 +90,24 @@ def get_orchestrator() -> Orchestrator:
     global _orchestrator
     if _orchestrator is None:
         _orchestrator = Orchestrator(
-            groq_api_key   = os.getenv("GROQ_API_KEY", ""),
-            qdrant_url     = os.getenv("QDRANT_URL", ""),
-            qdrant_api_key = os.getenv("QDRANT_API_KEY", ""),
+            groq_api_key   = os.getenv("groq_api_key", ""),
+            qdrant_url     = os.getenv("qdrant_url", ""),
+            qdrant_api_key = os.getenv("qdrant_api_key", ""),
         )
     return _orchestrator
+
+
+@app.on_event("startup")
+def warm_up_orchestrator() -> None:
+    """Load models and connect external services before the first chat request."""
+    t0 = time.perf_counter()
+    logger.info("Starting application warmup...")
+    try:
+        get_orchestrator().warm_up()
+        elapsed = round((time.perf_counter() - t0) * 1000, 1)
+        logger.info(f"Application warmup complete in {elapsed} ms.")
+    except Exception:
+        logger.exception("Application warmup failed. The first chat request will retry initialization.")
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
@@ -186,7 +199,7 @@ async def modules_info() -> JSONResponse:
                 "id": 4,
                 "name": "RAG Pipeline",
                 "tech": "LangChain + Qdrant Cloud + SentenceTransformer + Groq",
-                "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
+                "embedding_model": "sentence-transformers/all-MiniLM-L12-v2",
                 "llm": "openai/gpt-oss-120b",
                 "vector_db": "Qdrant Cloud",
             },
@@ -204,8 +217,8 @@ async def trigger_indexing(req: IndexRequest) -> JSONResponse:
     if req.secret != admin_secret:
         raise HTTPException(status_code=403, detail="Invalid admin secret.")
 
-    qdrant_url     = os.getenv("QDRANT_URL", "")
-    qdrant_api_key = os.getenv("QDRANT_API_KEY", "")
+    qdrant_url     = os.getenv("qdrant_url", "")
+    qdrant_api_key = os.getenv("qdrant_api_key", "")
 
     if not qdrant_url or not qdrant_api_key:
         raise HTTPException(status_code=400, detail="QDRANT_URL / QDRANT_API_KEY not set.")
